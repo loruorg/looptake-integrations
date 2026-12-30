@@ -35,7 +35,7 @@ PAGE = """<!doctype html>
   body {{ margin: 0; font: 14px system-ui, sans-serif; color: #18181b; }}
   @media (prefers-color-scheme: dark) {{ body {{ color: #f4f4f5; }} }}
   main {{ display: flex; flex-wrap: wrap; gap: 12px; }}
-  video, img {{ max-width: 100%; max-height: 70vh; border-radius: 12px; display: block; }}
+  video, img {{ max-width: 100%; max-height: 480px; border-radius: 12px; display: block; }}
   audio {{ width: min(100%, 420px); }}
 </style>
 <main>{media}</main>
