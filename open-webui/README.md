@@ -2,6 +2,8 @@
 
 A tool for [Open WebUI](https://openwebui.com). The model in your chat makes images, clips, speech and whole videos with [Looptake](https://looptake.com), the open-source AI video studio with every Higgsfield feature, and you watch them in the chat.
 
+![A chat in Open WebUI: the user asks for a clip that starts on a picture, and the clip plays in the chat](https://raw.githubusercontent.com/loruorg/looptake-integrations/main/open-webui/assets/chat.png)
+
 ## Install
 
 1. In Open WebUI, open **Workspace > Tools > New Tool** and paste [`looptake.py`](looptake.py), or give **Import** its URL.
