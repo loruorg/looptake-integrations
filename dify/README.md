@@ -3,7 +3,7 @@
 Tools for [Looptake](https://looptake.com), an open-source AI video studio with every Higgsfield feature. A
 workflow or an agent makes images, video clips, speech and whole videos from one idea, and runs one-click apps.
 
-The plugin needs Dify 1.15.0 or later, and an API key of your own Looptake server or of Looptake Cloud, the hosted
+The plugin needs Dify 1.21.1 or later, and an API key of your own Looptake server or of Looptake Cloud, the hosted
 version. [Self-hosting](https://looptake.com/developers/docs/self-host) is free. On Looptake Cloud, API keys come
 with the [paid plans](https://looptake.com/pricing), from USD 8 a month.
 
