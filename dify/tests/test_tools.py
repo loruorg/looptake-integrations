@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT))
 from dify_plugin import DifyPluginEnv, Tool
 from dify_plugin.core.plugin_registration import PluginRegistration
 from dify_plugin.errors.tool import ToolProviderCredentialValidationError
+
 from looptake_api.client import LooptakeError
 from provider.looptake import LooptakeProvider
 
@@ -156,7 +157,7 @@ class StandIn(unittest.TestCase):
         )
         self.assertEqual(variables, {"id": "r", "type": "generation", "status": "succeeded", "url": url})
         self.assertEqual(answer["files"], [{"url": url, "kind": "image"}])
-        self.assertEqual(files, [("a.png", "image/png", b"png")])
+        self.assertEqual(files, [("looptake-r-1.png", "image/png", b"png")])
         path, body, headers = self.requests[0]
         self.assertEqual(path, "POST /api/v1/lab/runs")
         self.assertEqual(
@@ -222,7 +223,7 @@ class StandIn(unittest.TestCase):
         self.will(b"mp4")
         _, answer, files = self.run_tool("get_result", type="production", id=" p ")
         self.assertEqual([file["kind"] for file in answer["files"]], ["video", "subtitles"])
-        self.assertEqual(files, [("p.mp4", "video/mp4", b"mp4")])
+        self.assertEqual(files, [("looptake-p-1.mp4", "video/mp4", b"mp4")])
         self.ok(
             {"id": "p", "status": "failed", "stages": [{"stage": "cast", "status": "failed", "error": "No model."}]}
         )

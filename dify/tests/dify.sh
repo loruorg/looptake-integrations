@@ -33,21 +33,36 @@ common="-e DB_TYPE=postgresql -e DB_HOST=db -e DB_PORT=5432 -e DB_USERNAME=postg
 api="$common -e DB_DATABASE=dify -e SECRET_KEY=test -e CELERY_BROKER_URL=redis://:test@redis:6379/1
   -e PLUGIN_DAEMON_URL=http://plugins:5002 -e PLUGIN_DAEMON_KEY=server-key -e INNER_API_KEY_FOR_PLUGIN=inner-key
   -e CHECK_UPDATE_URL= -e MARKETPLACE_ENABLED=false -e PLUGIN_DAEMON_TIMEOUT=600
-  -e CONSOLE_WEB_URL=http://localhost:25000 -e CONSOLE_API_URL=http://localhost:25001 -e APP_WEB_URL=http://localhost:25000
-  -e FILES_URL=http://localhost:25001 -e INTERNAL_FILES_URL=http://api:5001
+  -e CONSOLE_WEB_URL=http://localhost:25000 -e CONSOLE_API_URL=http://localhost:25000 -e APP_WEB_URL=http://localhost:25000
+  -e FILES_URL=http://localhost:25000 -e INTERNAL_FILES_URL=http://api:5001
   -e STORAGE_TYPE=opendal -e OPENDAL_SCHEME=fs -e OPENDAL_FS_ROOT=/storage -v $net:/storage"
 # The API saves the key of the credentials there, and the worker reads it.
 docker run --rm -u 0 --entrypoint chmod -v "$net:/storage" "langgenius/dify-api:$version" 777 /storage
-run api -p 127.0.0.1:25001:5001 $api -e MODE=api -e MIGRATION_ENABLED=true "langgenius/dify-api:$version"
+run api $api -e MODE=api -e MIGRATION_ENABLED=true "langgenius/dify-api:$version"
 run plugins $common -e DB_DATABASE=dify_plugin -e SERVER_PORT=5002 -e SERVER_KEY=server-key \
   -e DIFY_INNER_API_URL=http://api:5001 -e DIFY_INNER_API_KEY=inner-key -e FORCE_VERIFYING_SIGNATURE=false \
   -e PLUGIN_REMOTE_INSTALLING_ENABLED=false -e PLUGIN_STORAGE_TYPE=local -e PLUGIN_STORAGE_LOCAL_ROOT=/app/storage \
   -e PLUGIN_WORKING_PATH=/app/storage/cwd "langgenius/dify-plugin-daemon:$daemon-local"
-for _ in $(seq 150); do curl -sf -m 2 http://127.0.0.1:25001/health >/dev/null && break; sleep 2; done
+for _ in $(seq 150); do docker exec "$net-api" curl -sf -m 2 http://localhost:5001/health >/dev/null && break; sleep 2; done
 run worker $api -e MODE=worker -e MIGRATION_ENABLED=false "langgenius/dify-api:$version"
-[ -z "${KEEP:-}" ] || run web -p 127.0.0.1:25000:3000 -e CONSOLE_API_URL=http://localhost:25001 -e APP_API_URL=http://localhost:25001 "langgenius/dify-web:$version"
+run web -e CONSOLE_API_URL= -e APP_API_URL= "langgenius/dify-web:$version"
+cat >"$work/nginx.conf" <<'CONF'
+server {
+  listen 80;
+  client_max_body_size 100m;
+  proxy_http_version 1.1;
+  proxy_set_header Connection "";
+  proxy_set_header Host $http_host;
+  proxy_buffering off;
+  proxy_read_timeout 1200s;
+  location ~ ^/(console/api|api|v1|files)/ { proxy_pass http://api:5001; }
+  location / { proxy_pass http://web:3000; }
+}
+CONF
+run nginx -p 127.0.0.1:25000:80 -v "$work/nginx.conf:/etc/nginx/conf.d/default.conf:ro" nginx:alpine
+until curl -sf -m 2 http://localhost:25000/console/api/system-features >/dev/null; do sleep 1; done
 
-python3 dify.py http://localhost:25001 "$work/looptake.difypkg" || {
+python3 dify.py http://localhost:25000 "$work/looptake.difypkg" || {
   for name in api worker plugins; do echo "== $name"; docker logs --tail 40 "$net-$name" 2>&1; done
   [ -n "${KEEP:-}" ] || exit 1
 }

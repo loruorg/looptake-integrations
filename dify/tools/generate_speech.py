@@ -2,6 +2,7 @@ from typing import Any
 
 from dify_plugin import Tool
 from dify_plugin.entities import ParameterOption
+
 from looptake_api.jobs import Messages
 from looptake_api.models import generate, model_options
 

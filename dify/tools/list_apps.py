@@ -1,6 +1,7 @@
 from typing import Any
 
 from dify_plugin import Tool
+
 from looptake_api.client import Client
 from looptake_api.jobs import Messages
 

@@ -1,6 +1,6 @@
 {
   "name": "@looptake/piece-looptake",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Activepieces piece for Looptake, the open-source AI video studio: make images, videos, speech and whole productions, run one-click apps, and start a flow when a generation is ready.",
   "keywords": [
     "activepieces",

@@ -3,6 +3,7 @@
 import mimetypes
 import time
 from collections.abc import Generator
+from pathlib import PurePosixPath
 from typing import Any
 from urllib.parse import quote, urlsplit
 
@@ -62,9 +63,9 @@ def _finish(tool: Tool, client: Client, kind: str, state: State, wait: Any) -> M
     for key, value in result.items():
         yield tool.create_variable_message(key, value)
     yield tool.create_json_message({**result, "stage": _open_stage(state).get("stage"), "files": files})
-    for file in files:
-        if file["kind"] != "subtitles":
-            yield from _attach(tool, file["url"])
+    media = [file["url"] for file in files if file["kind"] != "subtitles"]
+    for number, url in enumerate(media, 1):
+        yield from _attach(tool, url, f"looptake-{state['id'][:8]}-{number}")
 
 
 def _failure(kind: str, state: State) -> str | None:
@@ -91,7 +92,7 @@ def _files(client: Client, kind: str, state: State) -> list[State]:
     return [{"url": url, "kind": name} for name, url in named.items() if url]
 
 
-def _attach(tool: Tool, url: str) -> Messages:
+def _attach(tool: Tool, url: str, name: str) -> Messages:
     """Gives Dify its own copy, because the URL can expire. The URL is enough when that fails."""
     try:
         with requests.get(url, stream=True, timeout=TIMEOUT_SECONDS) as response:
@@ -101,6 +102,6 @@ def _attach(tool: Tool, url: str) -> Messages:
             data = response.content
     except requests.RequestException:
         return
-    name = urlsplit(url).path.rsplit("/", 1)[-1]
-    mime = mimetypes.guess_type(name)[0] or response.headers.get("Content-Type", "application/octet-stream")
-    yield tool.create_blob_message(data, meta={"mime_type": mime, "filename": name})
+    path = urlsplit(url).path
+    mime = mimetypes.guess_type(path)[0] or response.headers.get("Content-Type", "application/octet-stream")
+    yield tool.create_blob_message(data, meta={"mime_type": mime, "filename": name + PurePosixPath(path).suffix})

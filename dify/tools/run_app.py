@@ -3,6 +3,7 @@ from typing import Any
 from urllib.parse import quote
 
 from dify_plugin import Tool
+
 from looptake_api.client import LooptakeError, filled
 from looptake_api.jobs import Messages, start
 
