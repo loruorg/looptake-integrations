@@ -1,0 +1,14 @@
+identity:
+  name: list_apps
+  author: looptake
+  label:
+    en_US: List apps
+description:
+  human:
+    en_US: Lists the one-click apps that your Looptake can run, with the inputs of each one.
+  llm: Lists the one-click apps, such as headshot, product-360, dub or click-to-ad, with the inputs of each one.
+    Call it before run_app.
+parameters: []
+extra:
+  python:
+    source: tools/list_apps.py

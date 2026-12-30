@@ -1,0 +1,90 @@
+identity:
+  name: run_app
+  author: looptake
+  label:
+    en_US: Run an app
+description:
+  human:
+    en_US: Runs a one-click app, such as Headshot, Product 360 or Dub.
+  llm: Runs one of the one-click apps. Get the ID and the inputs of the app from list_apps first. Each call makes
+    and bills a new result, so call it once for each thing that the user wants.
+parameters:
+- name: app
+  type: string
+  required: true
+  form: llm
+  label:
+    en_US: App ID
+  human_description:
+    en_US: The ID of an app from List apps, such as headshot.
+  llm_description: The ID of an app from List apps, such as headshot.
+- name: inputs
+  type: string
+  required: true
+  form: llm
+  label:
+    en_US: Inputs
+  human_description:
+    en_US: 'The inputs of the app as JSON, such as {"photo": "https://example.com/me.jpg", "backdrop": "a warm beige
+      backdrop"}.'
+  llm_description: The inputs of the app as a JSON object, with the keys from list_apps. An image, a video, a character
+    or a product is a public URL. For a choice, give one of its values.
+- name: seconds
+  type: number
+  required: false
+  form: llm
+  label:
+    en_US: Length of the clip in seconds
+  human_description:
+    en_US: Necessary when the app takes a clip.
+  llm_description: The length of the input clip. Necessary when the app takes a video.
+  min: 1
+- name: consent
+  type: boolean
+  required: false
+  form: form
+  label:
+    en_US: Right to use the face
+  human_description:
+    en_US: 'For a face swap: I have the right to use this face. I will not use it to impersonate or mislead anyone.'
+  default: false
+- name: draft
+  type: boolean
+  required: false
+  form: form
+  label:
+    en_US: Draft
+  human_description:
+    en_US: Use the cheapest quality of the model.
+  default: false
+- name: wait_seconds
+  type: number
+  required: false
+  form: form
+  label:
+    en_US: Wait up to (seconds)
+  human_description:
+    en_US: The tool fails when the result takes longer. Dify stops a tool after 10 minutes, if your server has no
+      other limit. Enter 0 to go on at once, and read the result later with Get a result.
+  default: 540
+  min: 0
+  max: 3600
+output_schema:
+  type: object
+  properties:
+    id:
+      type: string
+      description: The ID, for Get a result.
+    type:
+      type: string
+      description: generation, app_run or production, for Get a result.
+    status:
+      type: string
+      description: succeeded or done when the result is ready, else queued, running or approval.
+    url:
+      type: string
+      description: The URL of the first file. It can expire, so use it in the same run or use the files. Empty while
+        the result is not ready.
+extra:
+  python:
+    source: tools/run_app.py

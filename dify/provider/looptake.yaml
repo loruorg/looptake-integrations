@@ -1,0 +1,44 @@
+identity:
+  author: looptake
+  name: looptake
+  label:
+    en_US: Looptake
+  description:
+    en_US: Make images, videos, speech and whole productions with your own Looptake or Looptake Cloud.
+  icon: icon.svg
+  tags:
+  - videos
+  - image
+credentials_for_provider:
+  api_key:
+    type: secret-input
+    required: true
+    label:
+      en_US: API key
+    placeholder:
+      en_US: lt_live_...
+    help:
+      en_US: In Looptake, open Settings, then Developers, and create a key with the scopes generations:read and
+        generations:write.
+    url: https://looptake.com/integrations/dify
+  api_url:
+    type: text-input
+    required: false
+    default: https://looptake.com/api/v1
+    label:
+      en_US: API URL
+    placeholder:
+      en_US: https://studio.example.com/api/v1
+    help:
+      en_US: Keep it for Looptake Cloud. For your own server, enter its address and /api/v1.
+tools:
+- tools/generate_image.yaml
+- tools/generate_video.yaml
+- tools/generate_speech.yaml
+- tools/make_production.yaml
+- tools/list_apps.yaml
+- tools/run_app.yaml
+- tools/get_result.yaml
+extra:
+  python:
+    source: provider/looptake.py

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.difypkg
+*.tgz
+.DS_Store
+.env
+.fleet/
+__pycache__/
+.venv/

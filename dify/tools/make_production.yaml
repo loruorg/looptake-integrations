@@ -1,0 +1,160 @@
+identity:
+  name: make_production
+  author: looptake
+  label:
+    en_US: Make a production
+description:
+  human:
+    en_US: 'Makes a whole video from one idea: script, cast, storyboard, shots, voice, music and edit.'
+  llm: 'Makes a whole video with many shots from one idea: script, cast, storyboard, shots, sound and edit. It takes
+    many minutes. When it gives a status that is not done, tell the user the ID and read it later with get_result,
+    type production. Each call makes and bills a new result, so call it once for each thing that the user wants.'
+parameters:
+- name: template
+  type: select
+  required: true
+  form: llm
+  label:
+    en_US: Template
+  human_description:
+    en_US: The form of the video. It sets the frame, the length and the style.
+  llm_description: The form of the video. It sets the frame, the length and the style.
+  options:
+  - value: ugc-ad
+    label:
+      en_US: UGC ad
+  - value: product-film
+    label:
+      en_US: Product film
+  - value: explainer
+    label:
+      en_US: Explainer
+  - value: trailer
+    label:
+      en_US: Trailer
+  - value: music-video
+    label:
+      en_US: Music video
+  - value: character-skit
+    label:
+      en_US: Character skit
+  - value: micro-drama
+    label:
+      en_US: Micro-drama episode
+  - value: series-episode
+    label:
+      en_US: Series episode
+  - value: faceless-story
+    label:
+      en_US: Faceless story
+  - value: documentary-montage
+    label:
+      en_US: Documentary montage
+- name: idea
+  type: string
+  required: true
+  form: llm
+  label:
+    en_US: Idea
+  human_description:
+    en_US: What the video is about, in your own words.
+  llm_description: What the video is about, with each fact, name and line that it must have.
+- name: title
+  type: string
+  required: false
+  form: llm
+  label:
+    en_US: Title
+  human_description:
+    en_US: Leave it empty to use the start of the idea.
+  llm_description: A short title.
+- name: aspect_ratio
+  type: select
+  required: false
+  form: llm
+  label:
+    en_US: Aspect ratio
+  human_description:
+    en_US: Leave it empty for the one of the template.
+  llm_description: Leave it out for the one of the template.
+  options:
+  - value: '9:16'
+    label:
+      en_US: '9:16'
+  - value: '16:9'
+    label:
+      en_US: '16:9'
+  - value: '1:1'
+    label:
+      en_US: '1:1'
+  - value: '4:5'
+    label:
+      en_US: '4:5'
+- name: seconds
+  type: number
+  required: false
+  form: llm
+  label:
+    en_US: Length in seconds
+  human_description:
+    en_US: The length to aim for. Leave it empty for the one of the template.
+  llm_description: The length to aim for. Leave it out for the one of the template.
+  min: 5
+- name: language
+  type: string
+  required: false
+  form: llm
+  label:
+    en_US: Language
+  human_description:
+    en_US: The language of the lines, such as en or pt-BR.
+  llm_description: The language of the lines as a BCP 47 tag, such as en or pt-BR.
+- name: approve
+  type: boolean
+  required: false
+  form: form
+  label:
+    en_US: Stop for approval
+  human_description:
+    en_US: Stop after the script and after the storyboard, until a person approves them in Looptake.
+  default: false
+- name: draft
+  type: boolean
+  required: false
+  form: form
+  label:
+    en_US: Draft
+  human_description:
+    en_US: Use the cheapest quality of the model.
+  default: false
+- name: wait_seconds
+  type: number
+  required: false
+  form: form
+  label:
+    en_US: Wait up to (seconds)
+  human_description:
+    en_US: The tool fails when the result takes longer. Dify stops a tool after 10 minutes, if your server has no
+      other limit. Enter 0 to go on at once, and read the result later with Get a result.
+  default: 0
+  min: 0
+  max: 3600
+output_schema:
+  type: object
+  properties:
+    id:
+      type: string
+      description: The ID, for Get a result.
+    type:
+      type: string
+      description: generation, app_run or production, for Get a result.
+    status:
+      type: string
+      description: succeeded or done when the result is ready, else queued, running or approval.
+    url:
+      type: string
+      description: The URL of the first file. It can expire, so use it in the same run or use the files. Empty while
+        the result is not ready.
+extra:
+  python:
+    source: tools/make_production.py

@@ -1,0 +1,69 @@
+identity:
+  name: get_result
+  author: looptake
+  label:
+    en_US: Get a result
+description:
+  human:
+    en_US: Reads the state and the files of what another tool started.
+  llm: 'Reads a generation, an app run or a production by its ID: its status, and its files when it is ready.'
+parameters:
+- name: type
+  type: select
+  required: true
+  form: llm
+  label:
+    en_US: Type
+  human_description:
+    en_US: The type that the other tool gave.
+  llm_description: The type that the other tool gave.
+  options:
+  - value: generation
+    label:
+      en_US: Image, video or speech
+  - value: app_run
+    label:
+      en_US: App run
+  - value: production
+    label:
+      en_US: Production
+- name: id
+  type: string
+  required: true
+  form: llm
+  label:
+    en_US: ID
+  human_description:
+    en_US: The id that the other tool gave.
+  llm_description: The id that the other tool gave.
+- name: wait_seconds
+  type: number
+  required: false
+  form: form
+  label:
+    en_US: Wait up to (seconds)
+  human_description:
+    en_US: The tool fails when the result takes longer. Dify stops a tool after 10 minutes, if your server has no
+      other limit. Enter 0 to go on at once, and read the result later with Get a result.
+  default: 0
+  min: 0
+  max: 3600
+output_schema:
+  type: object
+  properties:
+    id:
+      type: string
+      description: The ID, for Get a result.
+    type:
+      type: string
+      description: generation, app_run or production, for Get a result.
+    status:
+      type: string
+      description: succeeded or done when the result is ready, else queued, running or approval.
+    url:
+      type: string
+      description: The URL of the first file. It can expire, so use it in the same run or use the files. Empty while
+        the result is not ready.
+extra:
+  python:
+    source: tools/get_result.py

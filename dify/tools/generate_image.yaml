@@ -1,0 +1,133 @@
+identity:
+  name: generate_image
+  author: looptake
+  label:
+    en_US: Generate an image
+description:
+  human:
+    en_US: Makes one or more images from a prompt, also from reference images.
+  llm: Makes images from a prompt and optional reference images. Each call makes and bills a new result, so call
+    it once for each thing that the user wants.
+parameters:
+- name: model
+  type: dynamic-select
+  required: true
+  form: form
+  label:
+    en_US: Model
+  human_description:
+    en_US: The models that your Looptake can run now.
+- name: prompt
+  type: string
+  required: true
+  form: llm
+  label:
+    en_US: Prompt
+  human_description:
+    en_US: What the image shows.
+  llm_description: 'What the image shows: subject, place, light and style, in one or two sentences.'
+- name: references
+  type: string
+  required: false
+  form: llm
+  label:
+    en_US: Reference image URLs
+  human_description:
+    en_US: URLs of images that the result follows, with a comma or a new line between them.
+  llm_description: Public URLs of images that the result follows, with commas between them.
+- name: aspect_ratio
+  type: select
+  required: false
+  form: llm
+  label:
+    en_US: Aspect ratio
+  human_description:
+    en_US: Leave it empty for the default of the model.
+  llm_description: The shape of the image. Leave it out when the user does not ask for one.
+  options:
+  - value: '9:16'
+    label:
+      en_US: '9:16'
+  - value: '16:9'
+    label:
+      en_US: '16:9'
+  - value: '1:1'
+    label:
+      en_US: '1:1'
+  - value: '4:5'
+    label:
+      en_US: '4:5'
+  - value: '3:4'
+    label:
+      en_US: '3:4'
+  - value: '4:3'
+    label:
+      en_US: '4:3'
+  - value: '2:3'
+    label:
+      en_US: '2:3'
+  - value: '3:2'
+    label:
+      en_US: '3:2'
+  - value: '21:9'
+    label:
+      en_US: '21:9'
+- name: count
+  type: number
+  required: false
+  form: llm
+  label:
+    en_US: Number of images
+  human_description:
+    en_US: How many images to make.
+  llm_description: How many images to make. Leave it out for one.
+  min: 1
+  max: 10
+- name: resolution
+  type: string
+  required: false
+  form: form
+  label:
+    en_US: Resolution or quality
+  human_description:
+    en_US: Such as 720p, 1K or high, when the model has it. Leave it empty for the default of the model.
+- name: draft
+  type: boolean
+  required: false
+  form: form
+  label:
+    en_US: Draft
+  human_description:
+    en_US: Use the cheapest quality of the model.
+  default: false
+- name: wait_seconds
+  type: number
+  required: false
+  form: form
+  label:
+    en_US: Wait up to (seconds)
+  human_description:
+    en_US: The tool fails when the result takes longer. Dify stops a tool after 10 minutes, if your server has no
+      other limit. Enter 0 to go on at once, and read the result later with Get a result.
+  default: 300
+  min: 0
+  max: 3600
+output_schema:
+  type: object
+  properties:
+    id:
+      type: string
+      description: The ID, for Get a result.
+    type:
+      type: string
+      description: generation, app_run or production, for Get a result.
+    status:
+      type: string
+      description: succeeded or done when the result is ready, else queued, running or approval.
+    url:
+      type: string
+      description: The URL of the first file. It can expire, so use it in the same run or use the files. Empty while
+        the result is not ready.
+extra:
+  python:
+    source: tools/generate_image.py
