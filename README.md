@@ -8,8 +8,9 @@ one-click apps.
 | --- | --- | --- |
 | [`activepieces/`](activepieces) | Activepieces piece: seven actions, API calls and a trigger for finished generations and posts | `@looptake/piece-looptake` on npm |
 | [`dify/`](dify) | Dify plugin: seven tools for workflows and agents | the package in [Releases](https://github.com/loruorg/looptake-integrations/releases) |
+| [`open-webui/`](open-webui) | Open WebUI tool: images, clips, speech and whole videos in the chat | import [`looptake.py`](open-webui/looptake.py) |
 
-Both use the [Looptake API](https://looptake.com/developers/docs) of your own server, or of Looptake Cloud, the
+All use the [Looptake API](https://looptake.com/developers/docs) of your own server, or of Looptake Cloud, the
 hosted version. [Self-hosting](https://looptake.com/developers/docs/self-host) is free and includes API keys. On
 Looptake Cloud, API keys come with the [paid plans](https://looptake.com/pricing), from USD 8 a month.
 
@@ -17,7 +18,7 @@ Looptake Cloud, API keys come with the [paid plans](https://looptake.com/pricing
 
 Open an [issue](https://github.com/loruorg/looptake-integrations/issues) or write to contact@looptake.com. Mail
 security reports to the same address and do not open a public issue for them. Looptake is not affiliated with
-Activepieces, Dify or Higgsfield.
+Activepieces, Dify, Open WebUI or Higgsfield.
 
 ## Star History
 

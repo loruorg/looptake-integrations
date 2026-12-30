@@ -146,7 +146,14 @@ class Tools:
         title: str,
         idea: str,
         template: Literal[
-            "explainer", "ugc-ad", "product-film", "micro-drama", "music-video", "trailer", "character-skit", "faceless-story"
+            "explainer",
+            "ugc-ad",
+            "product-film",
+            "micro-drama",
+            "music-video",
+            "trailer",
+            "character-skit",
+            "faceless-story",
         ] = "explainer",
         seconds: int = 30,
         __user__: Optional[dict] = None,
@@ -170,7 +177,11 @@ class Tools:
                 "gates": {stage: "auto" for stage in stages},
             }
             made = await self._call("POST", "/productions", self._key(__user__), body)
-            return {"production_id": made["id"], "status": made["status"], "next": "Use check_production in some minutes."}
+            return {
+                "production_id": made["id"],
+                "status": made["status"],
+                "next": "Use check_production in some minutes.",
+            }
         except LooptakeError as error:
             return str(error)
 
@@ -208,7 +219,9 @@ class Tools:
             while run["status"] not in ("succeeded", "failed"):
                 spent = int(time.monotonic() - started)
                 if spent > self.valves.max_wait_minutes * 60:
-                    raise LooptakeError(f"The {kind} is not ready yet. It goes on in Looptake, and will be in the library there.")
+                    raise LooptakeError(
+                        f"The {kind} is not ready yet. It goes on in Looptake, and will be in the library there."
+                    )
                 await self._status(emit, f"Looptake makes the {kind}: {spent} s")
                 await asyncio.sleep(pause)
                 pause = min(pause * 1.4, LONGEST_PAUSE)
@@ -233,14 +246,18 @@ class Tools:
             pass
         models = (await self._call("GET", f"/models?kind={kind}&available=true", key))["models"]
         if not models:
-            raise LooptakeError(f"Your Looptake has no model for {kind}. Add a provider in Looptake under Settings, Providers.")
+            raise LooptakeError(
+                f"Your Looptake has no model for {kind}. Add a provider in Looptake under Settings, Providers."
+            )
         return str(models[0]["id"])
 
     def _key(self, user: Optional[dict]) -> str:
         own = (user or {}).get("valves")
         key = (getattr(own, "api_key", "") or self.valves.api_key).strip()
         if not key:
-            raise LooptakeError("Set a Looptake API key in the valves of this tool. Make one in Looptake under Settings, Developers.")
+            raise LooptakeError(
+                "Set a Looptake API key in the valves of this tool. Make one in Looptake under Settings, Developers."
+            )
         return key
 
     async def _call(self, method: str, path: str, key: str, body: Optional[dict] = None) -> Any:
@@ -252,7 +269,9 @@ class Tools:
                 async with httpx.AsyncClient(timeout=60) as client:
                     response = await client.request(method, url, headers=headers, json=body)
             except httpx.HTTPError as error:
-                problem = f"Looptake did not answer ({type(error).__name__}). Check the API URL in the valves of this tool."
+                problem = (
+                    f"Looptake did not answer ({type(error).__name__}). Check the API URL in the valves of this tool."
+                )
             else:
                 try:
                     answer = response.json()
@@ -260,6 +279,10 @@ class Tools:
                     answer = {}
                 if response.is_success and "data" in answer:
                     return answer["data"]
+                if response.status_code == 401:
+                    raise LooptakeError(
+                        "The Looptake API key is not valid. Make one in Looptake under Settings, Developers."
+                    )
                 said = (answer.get("error") or {}).get("message")
                 problem = said or "The API URL did not answer as Looptake does. It must end in /api/v1."
                 if response.status_code != 429 and response.status_code < 500:

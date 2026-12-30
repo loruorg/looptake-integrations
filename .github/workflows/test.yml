@@ -35,3 +35,16 @@ jobs:
       - run: pip install -r requirements.txt pyyaml
       # Without an API key, only the tests against the stand-in run.
       - run: python -m unittest discover tests
+
+  open-webui:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: open-webui
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install httpx fastapi pydantic
+      - run: python -m unittest discover tests
