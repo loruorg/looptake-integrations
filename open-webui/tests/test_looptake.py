@@ -6,17 +6,18 @@ import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from typing import ClassVar
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from looptake import Tools  # noqa: E402
+from looptake import Tools
 
 RUN = {"id": "run-1", "status": "queued", "items": [{"model": "lab/image", "outputs": [], "error": None}]}
 DONE = {"kind": "image", "url": "https://cdn.example.com/a.png"}
 
 
 class Api(BaseHTTPRequestHandler):
-    calls: list[tuple[str, str, dict]] = []
+    calls: ClassVar[list[tuple[str, str, dict]]] = []
     failed = False
 
     def answer(self, status: int, body: dict) -> None:

@@ -14,13 +14,14 @@ import html
 import json
 import time
 import uuid
-from typing import Any, Awaitable, Callable, Literal, Optional
+from collections.abc import Awaitable, Callable
+from typing import Any, Literal
 
 import httpx
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
-Emitter = Optional[Callable[[dict], Awaitable[None]]]
+Emitter = Callable[[dict], Awaitable[None]] | None
 Shown = tuple[HTMLResponse, dict]
 
 CLOUD_URL = "https://looptake.com/api/v1"
@@ -88,8 +89,8 @@ class Tools:
         prompt: str,
         aspect_ratio: Literal["1:1", "16:9", "9:16", "4:3", "3:4"] = "1:1",
         count: int = 1,
-        reference_urls: Optional[list[str]] = None,
-        __user__: Optional[dict] = None,
+        reference_urls: list[str] | None = None,
+        __user__: dict | None = None,
         __event_emitter__: Emitter = None,
     ) -> Any:
         """
@@ -110,7 +111,7 @@ class Tools:
         seconds: int = 5,
         aspect_ratio: Literal["16:9", "9:16", "1:1"] = "16:9",
         first_frame_url: str = "",
-        __user__: Optional[dict] = None,
+        __user__: dict | None = None,
         __event_emitter__: Emitter = None,
     ) -> Any:
         """
@@ -130,7 +131,7 @@ class Tools:
         self,
         text: str,
         voice: str = "",
-        __user__: Optional[dict] = None,
+        __user__: dict | None = None,
         __event_emitter__: Emitter = None,
     ) -> Any:
         """
@@ -156,7 +157,7 @@ class Tools:
             "faceless-story",
         ] = "explainer",
         seconds: int = 30,
-        __user__: Optional[dict] = None,
+        __user__: dict | None = None,
     ) -> dict | str:
         """
         Starts a whole video with several scenes in Looptake: script, cast, storyboard, shots, sound, edit and render.
@@ -185,7 +186,7 @@ class Tools:
         except LooptakeError as error:
             return str(error)
 
-    async def check_production(self, production_id: str, __user__: Optional[dict] = None) -> Any:
+    async def check_production(self, production_id: str, __user__: dict | None = None) -> Any:
         """
         Reads a production that make_production started, and shows its video when it is ready.
         :param production_id: The production_id that make_production returned.
@@ -203,7 +204,7 @@ class Tools:
         except LooptakeError as error:
             return str(error)
 
-    async def _generate(self, kind: str, model: str, body: dict, user: Optional[dict], emit: Emitter) -> Any:
+    async def _generate(self, kind: str, model: str, body: dict, user: dict | None, emit: Emitter) -> Any:
         started = time.monotonic()
         try:
             key = self._key(user)
@@ -251,7 +252,7 @@ class Tools:
             )
         return str(models[0]["id"])
 
-    def _key(self, user: Optional[dict]) -> str:
+    def _key(self, user: dict | None) -> str:
         own = (user or {}).get("valves")
         key = (getattr(own, "api_key", "") or self.valves.api_key).strip()
         if not key:
@@ -260,7 +261,7 @@ class Tools:
             )
         return key
 
-    async def _call(self, method: str, path: str, key: str, body: Optional[dict] = None) -> Any:
+    async def _call(self, method: str, path: str, key: str, body: dict | None = None) -> Any:
         # The key is the same for each attempt, so that a repeat never starts or bills a second job.
         headers = {"Authorization": f"Bearer {key}", "Idempotency-Key": str(uuid.uuid4())}
         url = self.valves.api_url.strip().rstrip("/") + path
