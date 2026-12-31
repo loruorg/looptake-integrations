@@ -10,7 +10,7 @@ A tool for [Open WebUI](https://openwebui.com). The model in your chat makes ima
 2. Open the valves of the tool. Enter a Looptake API key from **Settings > Developers**, with `generations:read` and `generations:write`. For your own server, set `api_url` to its address and `/api/v1`, such as `https://studio.example.com/api/v1`.
 3. In a chat, turn the tool on under the plus sign. Ask, for example: "Make a 5 second clip of a corgi in a yellow raincoat."
 
-You need a Looptake: [your own server](https://looptake.com/developers/docs/self-host), free and with no limits, or a paid plan of [Looptake Cloud](https://looptake.com/pricing). Tested with Open WebUI 0.14.
+You need a Looptake: [your own server](https://looptake.com/developers/docs/self-host), free and with no limits, or any plan of [Looptake Cloud](https://looptake.com/pricing), also Free. Tested with Open WebUI 0.14.
 
 ## What the model can do
 

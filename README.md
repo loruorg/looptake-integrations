@@ -12,7 +12,7 @@ one-click apps.
 
 All use the [Looptake API](https://looptake.com/developers/docs) of your own server, or of Looptake Cloud, the
 hosted version. [Self-hosting](https://looptake.com/developers/docs/self-host) is free and includes API keys. On
-Looptake Cloud, API keys come with the [paid plans](https://looptake.com/pricing), from USD 8 a month.
+Looptake Cloud, API keys come with every [plan](https://looptake.com/pricing), also Free.
 
 ## Help
 

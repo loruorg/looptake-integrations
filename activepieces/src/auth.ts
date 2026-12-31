@@ -6,7 +6,7 @@ export const looptakeAuth = PieceAuth.CustomAuth({
   description: `1. In Looptake, open **Settings > Developers** and create an API key with the scopes \`generations:read\`, \`generations:write\` and \`assets:write\`. The trigger also needs \`webhooks:write\`.
 2. Copy the key. It starts with \`lt_live_\`.
 
-Each [self-hosted server](https://looptake.com/developers/docs/self-host) has keys. On Looptake Cloud, keys come with the paid plans.`,
+Each [self-hosted server](https://looptake.com/developers/docs/self-host) has keys. On Looptake Cloud, keys come with every plan, also Free.`,
   required: true,
   props: {
     baseUrl: Property.ShortText({

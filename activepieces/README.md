@@ -17,7 +17,7 @@ In Activepieces, open **Platform Admin > Setup > Pieces > Install Piece**, choos
    `/api/v1`, such as `https://studio.example.com/api/v1`.
 
 Every [self-hosted server](https://looptake.com/developers/docs/self-host) has API keys. On Looptake Cloud, they
-come with the [paid plans](https://looptake.com/pricing).
+come with every [plan](https://looptake.com/pricing), also Free.
 
 ## Actions
 
